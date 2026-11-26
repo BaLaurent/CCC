@@ -70,47 +70,48 @@ def ydotool_key(codes):
 
 CHEAT_SHEET_LINES = [
     "✕ Cross        → Enter",
-    "○ Circle       → Escape",
+    "○ Circle       → Backspace",
     "△ Triangle     → Tab",
-    "□ Square       → Shout (STT)",
+    "□ Square       → Speech-to-text (Handy, toggle)",
     "L1 (hold)      → Meta (Super)",
     "R1 (hold)      → Shift",
     "L2 (hold)      → Alt",
-    "R2             → Ctrl+Shift+V (Paste)",
+    "R2 (hold)      → Ctrl",
     "D-pad ↑        → z",
     "D-pad ↓        → \"",
     "D-pad ←        → b",
-    "D-pad →        → f",
+    "D-pad →        → w",
     "L-Stick ↕      → Scroll",
     "R-Stick ↕      → History Up/Down",
     "R-Stick ↔      → Cursor Left/Right",
-    "R3 (hold)      → Ctrl",
+    "R3             → Ctrl+Shift+V (Paste)",
     "Touchpad       → Mouse",
-    "Create         → Paste (Ctrl+V)",
-    "Options        → Screenshot",
+    "Create         → Screenshot",
+    "Options        → Escape",
     "PS             → Exit CCC Mode (PS+R3 to re-enter)",
+    "L3             → f",
     "L3 + R3        → This Cheat Sheet",
 ]
 
 def show_cheat_sheet():
-    """Display the CCC cheat sheet using walker (same as Omarchy keybinding viewer)."""
-    text = "\n".join(CHEAT_SHEET_LINES)
-    proc = subprocess.Popen(
-        ["walker", "--dmenu", "-p", "CCC — Cheat Sheet", "--width", "500", "--height", "450"],
-        stdin=subprocess.PIPE,
-    )
-    proc.stdin.write(text.encode())
-    proc.stdin.close()
+    """Display the CCC cheat sheet via Omarchy's menu. Never raises: a missing
+    launcher must not take the daemon (and CCC mode) down."""
+    try:
+        subprocess.Popen(
+            ["omarchy-menu-select", "CCC — Cheat Sheet", *CHEAT_SHEET_LINES],
+            stdout=subprocess.DEVNULL,
+        )
+    except OSError as e:
+        print(f"CCC cheat sheet unavailable: {e}", file=sys.stderr)
 
 BUTTON_MAP = {
     BTN_SOUTH:  lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([28])),          # Enter
-    BTN_EAST:   lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([1])),            # Escape
+    BTN_EAST:   lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([14])),           # Backspace
     BTN_NORTH:  lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([15])),           # Tab
-    BTN_WEST:   lambda: subprocess.Popen(["shout"]),                                         # STT
-    # L1/R1/L2 handled separately as modifiers (hold/release)
-    BTN_TR2:    lambda: subprocess.Popen(["ydotool", "key", "29:1", "42:1", "47:1", "47:0", "42:0", "29:0"]),  # Ctrl+Shift+V
-    BTN_SELECT: lambda: subprocess.Popen(["ydotool", "key", "29:1", "47:1", "47:0", "29:0"]),  # Ctrl+V
-    BTN_START:  lambda: subprocess.Popen(["omarchy-cmd-screenshot"]),                        # Screenshot
+    BTN_WEST:   lambda: subprocess.Popen([os.path.expanduser("~/.config/hypr/scripts/handy-stt-toggle.sh")]),  # STT (Handy)
+    # L1/R1/L2/R2 handled separately as modifiers (hold/release)
+    BTN_SELECT: lambda: subprocess.Popen(["omarchy-cmd-screenshot"]),                        # Screenshot
+    BTN_START:  lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([1])),            # Escape
     BTN_MODE:   lambda: subprocess.Popen(["ccc-exit"]),                                      # Exit CCC mode
 }
 
@@ -119,7 +120,7 @@ DPAD_KEY = {
     (0, -1): [17],   # Up    → z (KEY_W on AZERTY)
     (0,  1): [4],    # Down  → " (KEY_3 on AZERTY)
     (-1, 0): [48],   # Left  → b (KEY_B)
-    (1,  0): [33],   # Right → f (KEY_F)
+    (1,  0): [44],   # Right → w (KEY_Z on AZERTY)
 }
 
 # ---------------------------------------------------------------------------
@@ -220,6 +221,7 @@ def main():
     # L3+R3 combo state
     thumbl_held = False
     thumbr_held = False
+    combo_fired = False
 
     try:
         while True:
@@ -258,18 +260,24 @@ def main():
                 for event in device.read():
                     if source == "pad":
                         if event.type == EV_KEY:
-                            # Track L3/R3 held state for combo
-                            if event.code == BTN_THUMBL:
-                                thumbl_held = event.value == 1
-                                if thumbl_held and thumbr_held:
-                                    show_cheat_sheet()
-                                continue
-                            if event.code == BTN_THUMBR:
-                                thumbr_held = event.value == 1
-                                if thumbl_held and thumbr_held:
-                                    show_cheat_sheet()
+                            # L3/R3: solo actions fire on release, unless both
+                            # sticks were down together (cheat sheet combo).
+                            if event.code in (BTN_THUMBL, BTN_THUMBR):
+                                if event.code == BTN_THUMBL:
+                                    thumbl_held = event.value == 1
                                 else:
-                                    subprocess.Popen(["ydotool", "key", f"29:{event.value}"])  # Ctrl
+                                    thumbr_held = event.value == 1
+                                if event.value == 1:
+                                    if thumbl_held and thumbr_held:
+                                        combo_fired = True
+                                        show_cheat_sheet()
+                                elif not combo_fired:
+                                    if event.code == BTN_THUMBL:
+                                        subprocess.Popen(["ydotool", "key"] + ydotool_key([33]))  # f (KEY_F)
+                                    else:
+                                        subprocess.Popen(["ydotool", "key", "29:1", "42:1", "47:1", "47:0", "42:0", "29:0"])  # Ctrl+Shift+V
+                                if not thumbl_held and not thumbr_held:
+                                    combo_fired = False
                                 continue
 
                             # L1=Meta, R1=Shift (hold/release modifiers)
@@ -282,11 +290,17 @@ def main():
                             if event.code == BTN_TL2:
                                 subprocess.Popen(["ydotool", "key", f"56:{event.value}"])
                                 continue
+                            if event.code == BTN_TR2:
+                                subprocess.Popen(["ydotool", "key", f"29:{event.value}"])  # Ctrl
+                                continue
 
                             if event.value == 1:  # key press
                                 action = BUTTON_MAP.get(event.code)
                                 if action:
-                                    action()
+                                    try:
+                                        action()
+                                    except OSError as e:
+                                        print(f"CCC action failed: {e}", file=sys.stderr)
 
                         elif event.type == EV_ABS:
                             if event.code == ABS_HAT0X:

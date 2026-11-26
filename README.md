@@ -17,23 +17,24 @@ A background **watcher** listens passively for the **PS + R3** combo. When detec
 | Button | Action |
 |---|---|
 | ✕ Cross | Enter |
-| ○ Circle | Escape |
+| ○ Circle | Backspace |
 | △ Triangle | Tab |
-| □ Square | Shout (STT) |
+| □ Square | Speech-to-text (Handy, toggle) |
 | L1 (hold) | Super / Meta |
 | R1 (hold) | Shift |
 | L2 (hold) | Alt |
-| R2 | Ctrl+Shift+V (Paste) |
-| D-pad ↑↓←→ | z / " / b / f |
+| R2 (hold) | Ctrl |
+| D-pad ↑↓←→ | z / " / b / w |
 | Left Stick ↕ | Scroll up/down |
 | Right Stick ↕ | History up/down |
 | Right Stick ↔ | Cursor left/right |
-| R3 (hold) | Ctrl |
+| R3 | Ctrl+Shift+V (Paste) |
 | Touchpad | Mouse movement |
 | Touchpad click | Left click |
-| Create | Ctrl+V (Paste) |
-| Options | Screenshot |
+| Create | Screenshot |
+| Options | Escape |
 | PS | Exit CCC mode |
+| L3 | f |
 | L3 + R3 | Cheat sheet |
 
 ## Requirements

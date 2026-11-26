@@ -78,7 +78,7 @@ CHEAT_SHEET_LINES = [
     "L2 (hold)      → Alt",
     "R2 (hold)      → Ctrl",
     "D-pad ↑        → z",
-    "D-pad ↓        → \"",
+    "D-pad ↓        → c",
     "D-pad ←        → b",
     "D-pad →        → w",
     "L-Stick ↕      → Scroll",
@@ -118,7 +118,7 @@ BUTTON_MAP = {
 # D-pad keycodes (AZERTY): up=z(17), down="(4), left=b(48), right=f(33)
 DPAD_KEY = {
     (0, -1): [17],   # Up    → z (KEY_W on AZERTY)
-    (0,  1): [4],    # Down  → " (KEY_3 on AZERTY)
+    (0,  1): [46],   # Down  → c (KEY_C)
     (-1, 0): [48],   # Left  → b (KEY_B)
     (1,  0): [44],   # Right → w (KEY_Z on AZERTY)
 }

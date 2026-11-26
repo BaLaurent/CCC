@@ -24,7 +24,7 @@ A background **watcher** listens passively for the **PS + R3** combo. When detec
 | R1 (hold) | Shift |
 | L2 (hold) | Alt |
 | R2 (hold) | Ctrl |
-| D-pad ↑↓←→ | z / " / b / w |
+| D-pad ↑↓←→ | z / c / b / w |
 | Left Stick ↕ | Scroll up/down |
 | Right Stick ↕ | History up/down |
 | Right Stick ↔ | Cursor left/right |

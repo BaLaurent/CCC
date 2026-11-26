@@ -110,7 +110,7 @@ BUTTON_MAP = {
     BTN_NORTH:  lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([15])),           # Tab
     BTN_WEST:   lambda: subprocess.Popen([os.path.expanduser("~/.config/hypr/scripts/handy-stt-toggle.sh")]),  # STT (Handy)
     # L1/R1/L2/R2 handled separately as modifiers (hold/release)
-    BTN_SELECT: lambda: subprocess.Popen(["omarchy-cmd-screenshot"]),                        # Screenshot
+    BTN_SELECT: lambda: subprocess.Popen(["omarchy-capture-screenshot"]),                    # Screenshot
     BTN_START:  lambda: subprocess.Popen(["ydotool", "key"] + ydotool_key([1])),            # Escape
     BTN_MODE:   lambda: subprocess.Popen(["ccc-exit"]),                                      # Exit CCC mode
 }
